@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOONHUB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Tailwind-like base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #000;
+    }
+
+    /* Carousel container */
+    .carousel {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      transition: background-color 650ms cubic-bezier(0.4, 0, 0.2, 1);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .carousel-inner {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Grain overlay */
+    .grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.4;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      background-repeat: repeat;
+    }
+
+    /* Giant ghost text */
+    .ghost-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+      z-index: 2;
+      top: 18%;
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(90px, 28vw, 380px);
+      font-weight: 900;
+      color: white;
+      opacity: 1;
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      transform: translateY(-50%);
+    }
+
+    /* Brand label */
+    .brand {
+      position: absolute;
+      top: 24px;
+      left: 16px;
+      z-index: 60;
+    }
+    .brand span {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: white;
+      opacity: 0.9;
+      letter-spacing: 0.18em;
+    }
+    @media (min-width: 640px) {
+      .brand {
+        left: 32px;
+      }
+    }
+
+    /* Carousel items */
+    .carousel-item {
+      position: absolute;
+      aspect-ratio: 0.6 / 1;
+      transition: transform 650ms cubic-bezier(0.4, 0, 0.2, 1),
+                  filter 650ms cubic-bezier(0.4, 0, 0.2, 1),
+                  opacity 650ms cubic-bezier(0.4, 0, 0.2, 1),
+                  left 650ms cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: transform, filter, opacity;
+    }
+    .carousel-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Bottom-left content */
+    .bottom-left {
+      position: absolute;
+      bottom: 24px;
+      left: 16px;
+      z-index: 60;
+      max-width: 320px;
+    }
+    @media (min-width: 640px) {
+      .bottom-left {
+        bottom: 80px;
+        left: 96px;
+      }
+    }
+
+    .bottom-left .figurines {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: white;
+      opacity: 0.95;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+    @media (min-width: 640px) {
+      .bottom-left .figurines {
+        font-size: 22px;
+        margin-bottom: 12px;
+      }
+    }
+
+    .bottom-left .desc {
+      color: white;
+      opacity: 0.85;
+      font-size: 12px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      display: none;
+    }
+    @media (min-width: 640px) {
+      .bottom-left .desc {
+        display: block;
+        font-size: 14px;
+        margin-bottom: 20px;
+      }
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: transparent;
+      border: 2px solid white;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 150ms, background-color 150ms;
+      font-size: 0;
+      padding: 0;
+    }
+    .nav-btn svg {
+      width: 26px;
+      height: 26px;
+      stroke-width: 2.25;
+    }
+    .nav-btn:hover {
+      transform: scale(1.08);
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+    .nav-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    @media (min-width: 640px) {
+      .nav-btn {
+        width: 64px;
+        height: 64px;
+      }
+      .nav-btn svg {
+        width: 32px;
+        height: 32px;
+      }
+    }
+
+    /* Bottom-right link */
+    .bottom-right {
+      position: absolute;
+      bottom: 24px;
+      right: 16px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(20px, 4vw, 56px);
+      font-weight: 400;
+      color: white;
+      opacity: 0.95;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      transition: opacity 200ms;
+    }
+    .bottom-right:hover {
+      opacity: 1;
+    }
+    .bottom-right svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2.25;
+    }
+    @media (min-width: 640px) {
+      .bottom-right {
+        bottom: 80px;
+        right: 40px;
+      }
+      .bottom-right svg {
+        width: 32px;
+        height: 32px;
+      }
+    }
+
+    /* Responsive adjustments for items */
+    @media (max-width: 639px) {
+      .carousel-item.center {
+        height: 60% !important;
+        bottom: 22% !important;
+      }
+      .carousel-item.left {
+        height: 16% !important;
+        bottom: 32% !important;
+        left: 20% !important;
+      }
+      .carousel-item.right {
+        height: 16% !important;
+        bottom: 32% !important;
+        left: 80% !important;
+      }
+      .carousel-item.back {
+        height: 13% !important;
+        bottom: 32% !important;
+      }
+    }
+    @media (min-width: 640px) {
+      .carousel-item.center {
+        height: 92% !important;
+        bottom: 0 !important;
+      }
+      .carousel-item.left {
+        height: 28% !important;
+        bottom: 12% !important;
+        left: 30% !important;
+      }
+      .carousel-item.right {
+        height: 28% !important;
+        bottom: 12% !important;
+        left: 70% !important;
+      }
+      .carousel-item.back {
+        height: 22% !important;
+        bottom: 12% !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <!-- Rendered by JS -->
+  </div>
+
+  <script>
+    (function() {
+      // Image data
+      const IMAGES = [
+        { src: 'https://fifth-gentle-45902158.figma.site/_components/v2/4de492f6d9cf8244ad5293233e5c6f52407d42fc/1.02464a56.png', bg: '#F4845F', panel: '#F79B7F' },
+        { src: 'https://fifth-gentle-45902158.figma.site/_components/v2/4de492f6d9cf8244ad5293233e5c6f52407d42fc/2.b977faab.png', bg: '#6BBF7A', panel: '#85CC92' },
+        { src: 'https://fifth-gentle-45902158.figma.site/_components/v2/4de492f6d9cf8244ad5293233e5c6f52407d42fc/3.4df853b4.png', bg: '#E882B4', panel: '#ED9DC4' },
+        { src: 'https://fifth-gentle-45902158.figma.site/_components/v2/4de492f6d9cf8244ad5293233e5c6f52407d42fc/4.4457fbce.png', bg: '#6EB5FF', panel: '#8DC4FF' },
+      ];
+
+      // State
+      let activeIndex = 0;
+      let isAnimating = false;
+      let isMobile = window.innerWidth < 640;
+
+      // DOM refs
+      const app = document.getElementById('app');
+      let carouselEl = null;
+      let itemEls = [];
+      let bgEl = null;
+
+      // SVG icons
+      const arrowLeftSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>`;
+      const arrowRightSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>`;
+      const arrowRightSmallSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>`;
+
+      // Preload images
+      function preloadImages() {
+        let loaded = 0;
+        const total = IMAGES.length;
+        IMAGES.forEach((img) => {
+          const image = new Image();
+          image.src = img.src;
+          image.onload = () => { loaded++; if (loaded === total) render(); };
+          image.onerror = () => { loaded++; if (loaded === total) render(); };
+        });
+        // Fallback: render after 2s even if not all loaded
+        setTimeout(() => { if (loaded < total) render(); }, 2000);
+      }
+
+      // Get role-based styles
+      function getItemStyle(index, center, left, right, back, mobile) {
+        const base = {
+          position: 'absolute',
+          aspectRatio: '0.6 / 1',
+          transition: 'transform 650ms cubic-bezier(0.4,0,0.2,1), filter 650ms cubic-bezier(0.4,0,0.2,1), opacity 650ms cubic-bezier(0.4,0,0.2,1), left 650ms cubic-bezier(0.4,0,0.2,1)',
+          willChange: 'transform, filter, opacity',
+        };
+
+        if (index === center) {
+          return {
+            ...base,
+            transform: `translateX(-50%) scale(${mobile ? 1.25 : 1.68})`,
+            filter: 'blur(0px)',
+            opacity: 1,
+            zIndex: 20,
+            left: '50%',
+            height: mobile ? '60%' : '92%',
+            bottom: mobile ? '22%' : '0',
+          };
+        } else if (index === left) {
+          return {
+            ...base,
+            transform: 'translateX(-50%) scale(1)',
+            filter: 'blur(2px)',
+            opacity: 0.85,
+            zIndex: 10,
+            left: mobile ? '20%' : '30%',
+            height: mobile ? '16%' : '28%',
+            bottom: mobile ? '32%' : '12%',
+          };
+        } else if (index === right) {
+          return {
+            ...base,
+            transform: 'translateX(-50%) scale(1)',
+            filter: 'blur(2px)',
+            opacity: 0.85,
+            zIndex: 10,
+            left: mobile ? '80%' : '70%',
+            height: mobile ? '16%' : '28%',
+            bottom: mobile ? '32%' : '12%',
+          };
+        } else {
+          // back
+          return {
+            ...base,
+            transform: 'translateX(-50%) scale(1)',
+            filter: 'blur(4px)',
+            opacity: 1,
+            zIndex: 5,
+            left: '50%',
+            height: mobile ? '13%' : '22%',
+            bottom: mobile ? '32%' : '12%',
+          };
+        }
+      }
+
+      // Apply styles to items
+      function updateCarousel() {
+        const center = activeIndex;
+        const left = (activeIndex + 3) % 4;
+        const right = (activeIndex + 1) % 4;
+        const back = (activeIndex + 2) % 4;
+
+        // Update background
+        if (bgEl) {
+          bgEl.style.backgroundColor = IMAGES[activeIndex].bg;
+        }
+
+        // Update each item
+        itemEls.forEach((el, idx) => {
+          const style = getItemStyle(idx, center, left, right, back, isMobile);
+          el.style.transform = style.transform;
+          el.style.filter = style.filter;
+          el.style.opacity = style.opacity;
+          el.style.zIndex = style.zIndex;
+          el.style.left = style.left;
+          el.style.height = style.height;
+          el.style.bottom = style.bottom;
+          // Add class for responsive overrides
+          el.className = 'carousel-item';
+          if (idx === center) el.classList.add('center');
+          else if (idx === left) el.classList.add('left');
+          else if (idx === right) el.classList.add('right');
+          else el.classList.add('back');
+        });
+      }
+
+      // Navigate
+      function navigate(direction) {
+        if (isAnimating) return;
+        isAnimating = true;
+        if (direction === 'next') {
+          activeIndex = (activeIndex + 1) % 4;
+        } else {
+          activeIndex = (activeIndex + 3) % 4;
+        }
+        updateCarousel();
+        setTimeout(() => {
+          isAnimating = false;
+        }, 650);
+      }
+
+      // Render the full UI
+      function render() {
+        const center = activeIndex;
+        const left = (activeIndex + 3) % 4;
+        const right = (activeIndex + 1) % 4;
+        const back = (activeIndex + 2) % 4;
+
+        // Build items HTML
+        let itemsHTML = '';
+        IMAGES.forEach((img, idx) => {
+          const style = getItemStyle(idx, center, left, right, back, isMobile);
+          const styleStr = `
+            position: absolute;
+            aspect-ratio: 0.6 / 1;
+            transform: ${style.transform};
+            filter: ${style.filter};
+            opacity: ${style.opacity};
+            z-index: ${style.zIndex};
+            left: ${style.left};
+            height: ${style.height};
+            bottom: ${style.bottom};
+            transition: transform 650ms cubic-bezier(0.4,0,0.2,1), filter 650ms cubic-bezier(0.4,0,0.2,1), opacity 650ms cubic-bezier(0.4,0,0.2,1), left 650ms cubic-bezier(0.4,0,0.2,1);
+            will-change: transform, filter, opacity;
+          `.replace(/\s+/g, ' ').trim();
+          const classNames = 'carousel-item' + 
+            (idx === center ? ' center' : '') +
+            (idx === left ? ' left' : '') +
+            (idx === right ? ' right' : '') +
+            (idx === back ? ' back' : '');
+          itemsHTML += `
+            <div class="${classNames}" style="${styleStr}" data-index="${idx}">
+              <img src="${img.src}" alt="Figurine ${idx+1}" draggable="false" />
+            </div>
+          `;
+        });
+
+        const html = `
+          <div class="carousel" id="carousel" style="background-color: ${IMAGES[activeIndex].bg};">
+            <div class="carousel-inner">
+              <!-- Grain -->
+              <div class="grain"></div>
+
+              <!-- Giant ghost text -->
+              <div class="ghost-text">3D SHAPE</div>
+
+              <!-- Brand -->
+              <div class="brand"><span>TOONHUB</span></div>
+
+              <!-- Carousel items -->
+              ${itemsHTML}
+
+              <!-- Bottom-left -->
+              <div class="bottom-left">
+                <div class="figurines">TOONHUB FIGURINES</div>
+                <div class="desc">The artwork is stunning, shipped fully prepared. The finish is a vision, the 3D craft is flawless. Many thanks! Wishing you the win. Order now.</div>
+                <div class="nav-buttons">
+                  <button class="nav-btn" id="prevBtn" aria-label="Previous">${arrowLeftSVG}</button>
+                  <button class="nav-btn" id="nextBtn" aria-label="Next">${arrowRightSVG}</button>
+                </div>
+              </div>
+
+              <!-- Bottom-right link -->
+              <a href="#" class="bottom-right" id="discoverLink">
+                DISCOVER IT
+                <span>${arrowRightSmallSVG}</span>
+              </a>
+            </div>
+          </div>
+        `;
+
+        app.innerHTML = html;
+
+        // Cache refs
+        carouselEl = document.getElementById('carousel');
+        bgEl = carouselEl;
+        itemEls = document.querySelectorAll('.carousel-item');
+
+        // Event listeners
+        document.getElementById('prevBtn').addEventListener('click', (e) => {
+          e.preventDefault();
+          navigate('prev');
+        });
+        document.getElementById('nextBtn').addEventListener('click', (e) => {
+          e.preventDefault();
+          navigate('next');
+        });
+
+        // Handle resize
+        function handleResize() {
+          const newMobile = window.innerWidth < 640;
+          if (newMobile !== isMobile) {
+            isMobile = newMobile;
+            // Need to re-render to update styles with new mobile state
+            render();
+          }
+        }
+        window.addEventListener('resize', handleResize);
+        // Store cleanup
+        window.__resizeHandler = handleResize;
+      }
+
+      // Initial render after preload
+      preloadImages();
+
+      // Cleanup old resize handler if any
+      window.addEventListener('beforeunload', () => {
+        if (window.__resizeHandler) {
+          window.removeEventListener('resize', window.__resizeHandler);
+        }
+      });
+
+    })();
+  </script>
+</body>
+</html>
